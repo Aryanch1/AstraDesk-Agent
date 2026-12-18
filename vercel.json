@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "node scripts/decode-icons.js && npx expo export --platform web",
+  "cleanUrls": true,
+  "framework": null,
+  "installCommand": "npm install",
+  "outputDirectory": "dist"
+}

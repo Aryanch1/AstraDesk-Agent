@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.expo/
+android/
+ios/
+__pycache__/
+*.pyc
+.env
+assets/icon.png
+assets/adaptive-icon.png
+assets/splash.png
+assets/favicon.png
