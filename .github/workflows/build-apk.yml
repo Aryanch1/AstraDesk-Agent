@@ -1,0 +1,81 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-apk.yml'
+      - 'app/**'
+      - 'lib/**'
+      - 'assets/**'
+      - 'package.json'
+      - 'app.json'
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run engine tests
+        run: npm test
+
+      - name: Decode app icons
+        run: node scripts/decode-icons.js
+
+      - name: Generate Android project (Expo prebuild)
+        run: npx expo prebuild --platform android
+
+      - name: Build release APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk AstraDesk.apk
+
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: astradesk-apk
+          path: AstraDesk.apk
+
+      - name: Publish APK to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-v1.0.0
+          name: AstraDesk Android APK (v1.0.0)
+          body: |
+            Installable Android APK for AstraDesk Agent v1.0.0, a Jarvis
+            like personal assistant built by Aryanmouli Cherupalli.
+
+            Plain language commands on your phone: memory, approval inbox
+            with one tap actions, reminders, follow ups, daily briefing
+            and calculation. Every local tool works offline. Paste your
+            free Gemini key in the app for live Gemini answers; without it
+            the app runs in clearly labelled offline demo mode.
+
+            Note: this build is signed with a debug key (same as a local
+            preview build), so Android may ask you to allow installing
+            from your browser or files the first time.
+          files: AstraDesk.apk

@@ -1,0 +1,65 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-exe.yml'
+      - 'desktop/**'
+
+permissions:
+  contents: write
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run engine tests
+        run: |
+          pip install pytest
+          python -m pytest tests/test_agent.py -q
+
+      - name: Build desktop exe with PyInstaller
+        run: |
+          pip install pyinstaller
+          pyinstaller --onefile --windowed --name AstraDesk desktop/app.py
+
+      - name: Verify exe exists
+        run: |
+          if (-not (Test-Path dist/AstraDesk.exe)) { throw "AstraDesk.exe was not built" }
+          Get-Item dist/AstraDesk.exe | Select-Object Name, Length
+
+      - name: Upload exe as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: astradesk-windows-exe
+          path: dist/AstraDesk.exe
+
+      - name: Publish exe to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: exe-v1.0.0
+          name: AstraDesk Windows Desktop (v1.0.0)
+          body: |
+            AstraDesk Agent for Windows, a Jarvis like personal assistant
+            built by Aryanmouli Cherupalli.
+
+            Download AstraDesk.exe and double click it. No install needed.
+            Memory, approval inbox, reminders, follow ups, daily briefing
+            and every local tool run offline. For live Gemini answers, set
+            your free Gemini key as the GEMINI_API_KEY environment variable
+            before launching (exact steps in the README). Without a key the
+            app runs in clearly labelled offline demo mode.
+
+            Note: the exe is unsigned, so Windows SmartScreen may ask you
+            to confirm the first time. Choose More info, then Run anyway.
+          files: dist/AstraDesk.exe
