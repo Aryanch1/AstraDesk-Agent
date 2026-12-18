@@ -1,0 +1,60 @@
+$ python cli.py "remember my city is Glassboro"
+[offline demo mode (no GEMINI_API_KEY set)] tool=remember verified=True
+Remembered. Your city is Glassboro.
+
+$ python cli.py "add task finish the launch report"
+[offline demo mode (no GEMINI_API_KEY set)] tool=add_task verified=True
+Task added: finish the launch report. You now have 1 open task(s).
+
+$ python cli.py "remind me to call Sam tomorrow at 10am"
+[offline demo mode (no GEMINI_API_KEY set)] tool=add_reminder verified=True
+Reminder set: call Sam at 2026-12-19 10:00.
+
+$ python cli.py "every day at 9am drink water"
+[offline demo mode (no GEMINI_API_KEY set)] tool=add_reminder verified=True
+Reminder set: drink water at 2026-12-19 09:00, repeating daily.
+
+$ python cli.py "follow up with Priya about the demo"
+[offline demo mode (no GEMINI_API_KEY set)] tool=add_followup verified=True
+Follow up tracked: Priya about the demo. It stays open until you close it.
+
+$ python cli.py "send email to priya@example.com about the demo"
+[offline demo mode (no GEMINI_API_KEY set)] tool=request_approval verified=True
+That needs your yes first, so I placed it in the approval inbox instead of doing it.
+Approval f8eea1e3 [medium risk]: send email to priya@example.com about the demo
+Consequence: A message would leave this device and reach another person.
+Say approve f8eea1e3, edit approval f8eea1e3 to ..., reject f8eea1e3, or snooze f8eea1e3. It expires in 48 hours if untouched.
+
+$ python cli.py "approvals"
+[offline demo mode (no GEMINI_API_KEY set)] tool=list_approvals verified=True
+Approval inbox:
+- f8eea1e3 [medium risk] send email to priya@example.com about the demo
+  Consequence: A message would leave this device and reach another person.
+  Expires: 2026-12-20T14:31:28+00:00
+Reply approve, edit, reject, or snooze with the id.
+
+$ python cli.py "calculate 128 * 46"
+[offline demo mode (no GEMINI_API_KEY set)] tool=calculate verified=True
+128 * 46 = 5888
+
+$ python cli.py "briefing"
+[offline demo mode (no GEMINI_API_KEY set)] tool=briefing verified=True
+Daily briefing for Friday 2026-12-18 (offline demo mode (no GEMINI_API_KEY set)):
+Tasks: 1 open: finish the launch report
+Reminders due now: 0.
+Upcoming reminders: 2.
+Open follow ups: 1: Priya
+Approvals waiting on you: 1.
+Remembered for you: city is Glassboro
+
+$ python cli.py "research https://example.com"
+[offline demo mode (no GEMINI_API_KEY set)] tool=research_url verified=True
+Research summary: Example Domain
+- This domain is for use in documentation examples without needing permission.
+- This is not a service; avoid relying on it for testing and monitoring purposes.
+Source: https://example.com
+
+$ python cli.py "why is the sky blue"
+[offline demo mode (no GEMINI_API_KEY set)] tool=answer verified=True
+Offline demo mode: no GEMINI_API_KEY is set, so general questions wait for Gemini, while every local tool works right now. Try: briefing, add task ..., remind me to ..., remember my city is ..., or help.
+
